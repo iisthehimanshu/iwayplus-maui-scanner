@@ -1,0 +1,13 @@
+bin/
+obj/
+artifacts/
+.gradle/
+.kotlin/
+native/android/**/build/
+native/ios/build/
+local.properties
+.DS_Store
+.vs/
+.idea/
+*.user
+build.log

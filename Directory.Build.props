@@ -1,0 +1,16 @@
+<Project>
+  <PropertyGroup>
+    <Version>0.1.0-preview.2</Version>
+    <Authors>Iwayplus</Authors>
+    <Company>Iwayplus</Company>
+    <Copyright>Copyright (c) 2026 Iwayplus</Copyright>
+    <PackageProjectUrl>https://maps.iwayplus.in/</PackageProjectUrl>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts</PackageOutputPath>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <MauiVersion>10.0.110</MauiVersion>
+    <MinimumMauiVersion>10.0.0</MinimumMauiVersion>
+    <IncludeIos Condition="'$(IncludeIos)' == ''">false</IncludeIos>
+  </PropertyGroup>
+</Project>

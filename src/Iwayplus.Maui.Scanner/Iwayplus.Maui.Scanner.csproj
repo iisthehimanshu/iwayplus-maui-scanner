@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="'$(IncludeIos)' == 'true'">$(TargetFrameworks);net10.0-ios26.0</TargetFrameworks>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <SkipValidateMauiImplicitPackageReferences>true</SkipValidateMauiImplicitPackageReferences>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <PackageId>Iwayplus.Maui.Scanner</PackageId>
+    <Description>BLE, GPS, heading and accelerometer scanning for .NET MAUI apps, relayed into the Iwayplus indoor navigation page.</Description>
+    <PackageTags>maui;ble;beacon;indoor-navigation;iwayplus</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IsTrimmable>true</IsTrimmable>
+    <NativeAndroidPath>$(MSBuildThisFileDirectory)../../native/android/</NativeAndroidPath>
+    <NativeAar>$(NativeAndroidPath)scanner/build/outputs/aar/scanner-release.aar</NativeAar>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MinimumMauiVersion)" />
+    <InternalsVisibleTo Include="Iwayplus.Maui.Scanner.Tests" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="" />
+    <None Include="../../README.md" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <AndroidLibrary Include="$(NativeAar)" Bind="true" />
+    <NativeKotlin Include="../../native/android/**/*.kt;../../native/android/**/*.kts;../../native/android/**/*.pro;../../native/android/scanner/src/**/*.xml" />
+    <TransformFile Include="Transforms/Metadata.xml" />
+    <PackageReference Include="Xamarin.AndroidX.WebKit" Version="1.14.0.1" />
+    <PackageReference Include="Xamarin.AndroidX.Core" Version="1.16.0.3" />
+    <PackageReference Include="Xamarin.Kotlin.StdLib" Version="2.2.0.1" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <ProjectReference Include="../Iwayplus.Maui.Scanner.iOS/Iwayplus.Maui.Scanner.iOS.csproj" />
+  </ItemGroup>
+  <Target Name="BuildNativeAndroid"
+          BeforeTargets="_CategorizeAndroidLibraries;BeforeBuild"
+          Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'"
+          Inputs="@(NativeKotlin)"
+          Outputs="$(NativeAar)">
+    <PropertyGroup>
+      <GradleWrapper>./gradlew</GradleWrapper>
+      <GradleWrapper Condition="$([MSBuild]::IsOSPlatform('Windows'))">gradlew.bat</GradleWrapper>
+    </PropertyGroup>
+    <Exec Command="$(GradleWrapper) :scanner:assembleRelease" WorkingDirectory="$(NativeAndroidPath)" StandardOutputImportance="low" />
+    <Touch Files="$(NativeAar)" />
+  </Target>
+</Project>

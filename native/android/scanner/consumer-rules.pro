@@ -1,0 +1,3 @@
+-keep class com.iwayplus.scanner.IwayplusScannerCore { *; }
+-keep class com.iwayplus.scanner.IwayplusMessageListener { *; }
+-keep class com.iwayplus.scanner.WebHostChannel { *; }

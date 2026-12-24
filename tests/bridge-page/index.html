@@ -1,0 +1,75 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width">
+<title>Bridge check</title>
+<button id="qr">camera</button>
+<button id="speak">speak</button>
+<button id="share">share</button>
+<button id="close">close</button>
+<pre id="out" style="white-space:pre-wrap;word-break:break-all"></pre>
+<script>
+const auto = new URLSearchParams(location.search).has('auto');
+const counts = {};
+let lastSeq = 0;
+let gaps = 0;
+let dropped = 0;
+let readings = 0;
+const beacons = {};
+const headings = [];
+function log(text) {
+  console.log('BRIDGE ' + text);
+  if (auto) fetch('/log', { method: 'POST', body: text }).catch(() => {});
+  document.getElementById('out').textContent += text + '\n';
+}
+log('at document start: ' + !!window.__iwayplusScanner);
+function run(scanner) {
+  scanner.onEvent = (event, raw) => {
+    if (event.seq !== lastSeq + 1 && ++gaps) log('gap ' + lastSeq + ' -> ' + event.seq);
+    lastSeq = event.seq;
+    counts[event.type] = (counts[event.type] || 0) + 1;
+    if (event.type === 'ble') {
+      dropped += event.payload.dropped;
+      const old = event.payload.readings.filter(reading => reading.timestamp < event.payload.from - 1000);
+      if (old.length) log('STALE ' + old.length + ' of ' + event.payload.readings.length + ', oldest ' + ((event.t - Math.min(...old.map(reading => reading.timestamp))) / 1000).toFixed(1) + 's');
+      for (const reading of event.payload.readings) {
+        readings++;
+        const beacon = beacons[reading.name] ||= { n: 0, best: -999 };
+        beacon.n++;
+        beacon.best = Math.max(beacon.best, reading.rssi);
+      }
+    }
+    if (event.type === 'heading') headings.push(event.payload.heading);
+    if (counts[event.type] === 1 || event.type === 'error' || event.type === 'adapter') log(raw.slice(0, 300));
+  };
+  addEventListener('iwayplusscreenreader', e => log('screenReader ' + e.detail));
+  addEventListener('iwayplusspeech', e => log('speech ' + JSON.stringify(e.detail)));
+  log('ready sent: ' + scanner.ready());
+  scanner.start(['ble', 'gps', 'heading', 'accel']);
+  document.getElementById('speak').onclick = () => scanner.speak({ id: 't1', text: 'Turn left at the \u201clift\u201d', language: 'en-US', rate: 1 });
+  document.getElementById('share').onclick = () => scanner.send({ cmd: 'share', url: 'https://example.com' });
+  document.getElementById('close').onclick = () => scanner.close();
+  if (auto) {
+    setTimeout(() => document.getElementById('share').click(), 2000);
+    setTimeout(() => document.getElementById('speak').click(), 3000);
+    setInterval(async () => {
+      const response = await fetch('/command').catch(() => null);
+      if (response && await response.text() === 'close') scanner.close();
+    }, 1000);
+  }
+}
+document.getElementById('qr').onclick = () =>
+  navigator.mediaDevices.getUserMedia({ video: true })
+    .then(stream => { log('camera ok'); stream.getTracks().forEach(track => track.stop()); }, error => log('camera ' + error.name));
+if (window.__iwayplusScanner) run(window.__iwayplusScanner);
+else addEventListener('iwayplusscannerready', () => run(window.__iwayplusScanner), { once: true });
+navigator.geolocation.getCurrentPosition(() => log('web geolocation ok'), error => log('web geolocation error ' + error.code));
+setInterval(() => {
+  log('counts ' + JSON.stringify(counts));
+  if (readings) {
+    log('ble readings ' + readings + ', beacons ' + Object.keys(beacons).length + ', dropped ' + dropped + ', gaps ' + gaps);
+    log(Object.entries(beacons).sort((a, b) => b[1].best - a[1].best).slice(0, 8)
+      .map(([name, beacon]) => name + ' x' + beacon.n + ' best ' + beacon.best).join('\n'));
+  }
+  if (headings.length) log('heading latest ' + headings.at(-1).toFixed(1) + ', range ' + Math.min(...headings).toFixed(1) + '-' + Math.max(...headings).toFixed(1));
+  scrollTo(0, document.body.scrollHeight);
+}, 5000);
+</script>

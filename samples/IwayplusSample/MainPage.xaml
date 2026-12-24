@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="IwayplusSample.MainPage"
+             Title="Iwayplus sample">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="12">
+            <Entry x:Name="PageUrl" AutomationId="PageUrl" Placeholder="Page URL" Keyboard="Url" />
+            <Entry x:Name="Venue" AutomationId="Venue" Placeholder="Venue name" />
+            <Entry x:Name="ApiKey" AutomationId="ApiKey" Placeholder="API key" IsPassword="True" />
+            <Button Text="Open map" AutomationId="OpenMap" Clicked="OnOpenMap" />
+            <Button x:Name="SensorButton" Text="Start sensors" AutomationId="Sensors" Clicked="OnToggleSensors" />
+            <Label x:Name="Readings" AutomationId="Readings" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

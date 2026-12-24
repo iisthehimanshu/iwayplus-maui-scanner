@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios26.0</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <IsBindingProject>true</IsBindingProject>
+    <RootNamespace>Iwayplus.Maui.Scanner.Native</RootNamespace>
+    <PackageId>Iwayplus.Maui.Scanner.iOS</PackageId>
+    <Description>Native iOS binding used by Iwayplus.Maui.Scanner. Install Iwayplus.Maui.Scanner instead.</Description>
+    <NativeFrameworkPath>$(MSBuildThisFileDirectory)../../native/ios/build/IwayplusScannerNative.xcframework</NativeFrameworkPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ObjcBindingApiDefinition Include="ApiDefinition.cs" />
+    <NativeReference Include="$(NativeFrameworkPath)">
+      <Kind>Static</Kind>
+      <ForceLoad>true</ForceLoad>
+      <LinkWithSwiftSystemLibraries>true</LinkWithSwiftSystemLibraries>
+      <Frameworks>AVFoundation CoreBluetooth CoreLocation CoreMotion UIKit</Frameworks>
+    </NativeReference>
+    <None Include="../../LICENSE" Pack="true" PackagePath="" />
+  </ItemGroup>
+
+  <Target Name="BuildNativeIos" BeforeTargets="BeforeBuild" Inputs="@(NativeSwift)" Outputs="$(NativeFrameworkPath)/Info.plist">
+    <Exec Command="&quot;$(MSBuildThisFileDirectory)../../native/ios/build.sh&quot;" />
+  </Target>
+
+  <ItemGroup>
+    <NativeSwift Include="../../native/ios/Sources/*.swift" />
+  </ItemGroup>
+</Project>

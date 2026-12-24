@@ -1,0 +1,4 @@
+<metadata>
+  <attr path="/api/package[@name='com.iwayplus.scanner']" name="managedName">Iwayplus.Maui.Scanner.Native</attr>
+  <remove-node path="/api/package[@name='com.iwayplus.scanner']/*[not(@name='IwayplusScannerCore' or @name='IwayplusMessageListener' or @name='WebHostChannel')]" />
+</metadata>
